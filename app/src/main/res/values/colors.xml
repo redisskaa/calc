@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Основные цвета -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Светлая тема (основная) -->
+    <color name="background">#FFFFFFFF</color>              <!-- белый фон -->
+    <color name="text_result">#FF000000</color>            <!-- чёрный текст результата -->
+    <color name="text_expression">#FF666666</color>        <!-- серый текст выражения -->
+    <color name="button_dark">#FFF0F0F0</color>            <!-- фон цифр и точки -->
+    <color name="button_gray">#FFE0E0E0</color>            <!-- фон C, %, (, ) -->
+    <color name="button_orange">#FF9500</color>          <!-- оранжевый операций -->
+    <color name="text_on_dark">#FF000000</color>           <!-- текст на цифрах -->
+    <color name="text_on_gray">#FF333333</color>           <!-- текст на серых кнопках -->
+    <color name="text_on_orange">#FFFFFFFF</color>         <!-- белый текст на оранжевом -->
+    <color name="light_gray">#FFFFFFFF</color>
+    <color name="statusBar">#3E3B3B</color>
+    <color name="obratnaya_text">@color/purple_500</color>
+
+    <!-- Дополнительные цвета для Material -->
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="goluboy">#BFD7FF</color>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "599560225462",
+    "project_id": "calculator-52363",
+    "storage_bucket": "calculator-52363.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:599560225462:android:86f34ea6b6091ea7d15c17",
+        "android_client_info": {
+          "package_name": "ru.dev.calc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCrnHPEFIjeCJfNrx-BD_Rf60_z_YYWwOo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

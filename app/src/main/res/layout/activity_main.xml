@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:fitsSystemWindows="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Toolbar -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:elevation="4dp">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/background"
+            app:layout_anchor="@+id/appBarLayout"
+            app:layout_anchorGravity="center"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+            app:title="@string/app_name"
+            app:titleTextColor="@color/text_result">
+
+        </androidx.appcompat.widget.Toolbar>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Основное содержимое -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+
+        <EditText
+            android:id="@+id/tvExpression"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="120dp"
+            android:autofillHints="calculationExpression"
+            android:background="@null"
+            android:cursorVisible="false"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:inputType="textNoSuggestions"
+            android:labelFor="@id/tvExpression"
+            android:longClickable="false"
+            android:textAlignment="textEnd"
+            android:textColor="@color/text_expression"
+            android:textIsSelectable="false"
+            android:textSize="28sp"
+            app:layout_constraintBottom_toTopOf="@+id/tvResult"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:layout_editor_absoluteX="387dp" />
+
+        <!-- Результат -->
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="12dp"
+            android:text="@string/_0"
+            android:textAlignment="textEnd"
+            android:textColor="@color/text_result"
+            android:textSize="70sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@+id/gridButtons"
+            tools:layout_editor_absoluteX="24dp" />
+
+        <!-- Сетка кнопок (4 столбца, 5 рядов) -->
+        <GridLayout
+            android:id="@+id/gridButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="4"
+            android:rowCount="1"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <!-- Новый ряд (6-й) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSin"
+                style="@style/Calc"
+                android:elevation="4dp"
+                android:text="@string/sin"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCos"
+                style="@style/Calc"
+                android:elevation="4dp"
+                android:text="@string/cos"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTan"
+                style="@style/Calc"
+                android:elevation="4dp"
+                android:text="@string/tan"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBackspace"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/backspace"
+                app:rippleColor="@color/button_orange" />
+
+            <!-- Ряд 1 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClear"
+                style="@style/CalcButton.Gray"
+                android:elevation="4dp"
+                android:text="@string/c"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLeftParen"
+                style="@style/CalcButton.Gray"
+                android:elevation="4dp"
+                android:text="@string/skobkalevo"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRightParen"
+                style="@style/CalcButton.Gray"
+                android:elevation="4dp"
+                android:text="@string/skobkapravo"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDivide"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/razdelit"
+                app:rippleColor="@color/button_orange" />
+
+            <!-- Ряд 2 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn7"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_7"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn8"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_8"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn9"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_9"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMultiply"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/umnogit"
+                app:rippleColor="@color/button_orange" />
+
+            <!-- Ряд 3 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn4"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_4"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn5"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_5"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn6"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_6"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubtract"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/minus"
+                app:rippleColor="@color/button_orange" />
+
+            <!-- Ряд 4 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn1"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_1"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn2"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_2"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn3"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/_3"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAdd"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/plus"
+                app:rippleColor="@color/button_orange" />
+
+            <!-- Ряд 5 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPercent"
+                style="@style/CalcButton.Gray"
+                android:elevation="4dp"
+                android:text="@string/percent"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn0"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/nol"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDot"
+                style="@style/CalcButton.Dark"
+                android:elevation="4dp"
+                android:text="@string/tochka"
+                app:rippleColor="@color/light_gray" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEqual"
+                style="@style/CalcButton.Orange"
+                android:elevation="4dp"
+                android:text="@string/ravno"
+                app:rippleColor="@color/button_orange" />
+
+        </GridLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

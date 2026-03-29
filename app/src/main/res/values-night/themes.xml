@@ -1,0 +1,13 @@
+<resources>
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Calc" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="actionBarItemBackground">@color/white</item>
+        <item name="statusBarBackground">@color/statusBar</item>
+        <item name="colorOnPrimary">@color/background</item>
+        <item name="colorAccent">@color/button_orange</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+
+    <style name="Theme.Calc" parent="Base.Theme.Calc" />
+</resources>

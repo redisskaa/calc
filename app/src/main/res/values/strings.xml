@@ -1,0 +1,39 @@
+<resources>
+    <string name="app_name">Калькулятор</string>
+
+    <!-- Кнопки -->
+    <string name="c">C</string>
+    <string name="_0">0</string>
+    <string name="_1">1</string>
+    <string name="_2">2</string>
+    <string name="_3">3</string>
+    <string name="_4">4</string>
+    <string name="_5">5</string>
+    <string name="_6">6</string>
+    <string name="_7">7</string>
+    <string name="_8">8</string>
+    <string name="_9">9</string>
+    <string name="nol">0</string>
+    <string name="tochka">.</string>
+    <string name="skobkalevo">(</string>
+    <string name="skobkapravo">)</string>
+    <string name="plus">+</string>
+    <string name="minus">−</string>
+    <string name="umnogit">×</string>
+    <string name="razdelit">÷</string>
+    <string name="ravno">=</string>
+    <string name="percent">%</string>
+
+    <!-- Настройки -->
+    <string name="settings">Настройки</string>
+    <string name="dark_theme">Тёмная тема</string>
+    <string name="about">О приложении</string>
+    <string name="description">Простой и стильный калькулятор с поддержкой основных арифметических операций, скобок, процентов и тёмной/светлой темы.</string>
+    <string name="developer_text">Разработчик: Кириенко Сергей</string>
+    <string name="obratnaya">Связь с разработчиком</string>
+    <string name="donat">Поддержать</string>
+    <string name="backspace">⌫</string>
+    <string name="tan">tan</string>
+    <string name="cos">cos</string>
+    <string name="sin">sin</string>
+</resources>
