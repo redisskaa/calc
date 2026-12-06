@@ -14,8 +14,8 @@ android {
         applicationId = "ru.dev.calc"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1"
+        versionCode = 6
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,7 +41,6 @@ android {
 dependencies {
     implementation(libs.mobileads)
     implementation(libs.review)
-    implementation(libs.material.v1120)
     implementation(libs.exp4j)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

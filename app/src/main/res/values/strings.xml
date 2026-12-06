@@ -36,4 +36,9 @@
     <string name="tan">tan</string>
     <string name="cos">cos</string>
     <string name="sin">sin</string>
+    <string name="noAds">Перейти к оплате</string>
+    <string name="stoimost">Стоимость будет указана \nна странице оплаты</string>
+    <string name="enterkey">Введите ключ</string>
+    <string name="offads">Отключить рекламу</string>
+    <string name="vibrate">Вибрация при нажатии</string>
 </resources>

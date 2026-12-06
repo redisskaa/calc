@@ -1,15 +1,12 @@
 package ru.dev.calc
 
 import android.os.Bundle
-import android.preference.PreferenceManager
-import android.widget.Switch
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
-import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import com.google.android.material.switchmaterial.SwitchMaterial
 
-class SettingsActivity : BaseActivity() {
+class SettingsActivity : AppCompatActivity() {
 
     private lateinit var toolbarView: Toolbar
 
@@ -17,11 +14,11 @@ class SettingsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        val switchVibration = findViewById<SwitchMaterial>(R.id.switchVibration)
         val switchDarkTheme = findViewById<SwitchMaterial>(R.id.switchDarkTheme)
+
         toolbarView = findViewById(R.id.toolbar)
         setSupportActionBar(toolbarView)
-
-        this.adsYandex()
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
@@ -29,18 +26,19 @@ class SettingsActivity : BaseActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
 
-        // Прочитаем текущее состояние переключателя
-        val currentState = ThemeSwitcher.ThemeHelper.isDarkThemeEnabled(this)
-        switchDarkTheme.isChecked = currentState
-
-        // Обработчик изменения состояния переключателя
+        // 1. Тема
+        switchDarkTheme.isChecked = ThemeManager.isDarkThemeEnabled(this)
         switchDarkTheme.setOnCheckedChangeListener { _, isChecked ->
-            ThemeSwitcher.ThemeHelper.toggleTheme(this, isChecked)
-            onBackPressedDispatcher.onBackPressed()
+            ThemeManager.setDarkTheme(this, isChecked)
         }
 
-        // Кнопка назад в тулбаре
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        // 2. Вибрация (Читаем состояние из SharedPreferences)
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        switchVibration.isChecked = prefs.getBoolean("vibration_enabled", true)
+
+        switchVibration.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit { putBoolean("vibration_enabled", isChecked) }
+        }
     }
 
     override fun onDestroy() {

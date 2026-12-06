@@ -1,34 +1,32 @@
 package ru.dev.calc
 
 import android.content.Context
-import android.preference.PreferenceManager
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 
-class ThemeSwitcher {
-    object ThemeHelper {
-        private const val DARK_THEME_KEY = "dark_theme"
+object ThemeManager {
 
-        fun applyTheme(context: Context) {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val isDarkThemeEnabled = prefs.getBoolean(DARK_THEME_KEY, false)
+    private const val PREFS_NAME = "theme_prefs"
+    private const val DARK_THEME_KEY = "dark_theme"
 
-            AppCompatDelegate.setDefaultNightMode(if (isDarkThemeEnabled) {
-                AppCompatDelegate.MODE_NIGHT_YES
-            } else {
-                AppCompatDelegate.MODE_NIGHT_NO
-            })
-        }
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        fun isDarkThemeEnabled(context: Context): Boolean {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            return prefs.getBoolean(DARK_THEME_KEY, false)
-        }
+    fun isDarkThemeEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(DARK_THEME_KEY, false)
 
-        fun toggleTheme(context: Context, newValue: Boolean) {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            prefs.edit { putBoolean(DARK_THEME_KEY, newValue) }
-            applyTheme(context)
-        }
+    fun applyTheme(context: Context) {
+        AppCompatDelegate.setDefaultNightMode(
+            if (isDarkThemeEnabled(context)) AppCompatDelegate.MODE_NIGHT_YES
+            else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
+
+    fun setDarkTheme(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(DARK_THEME_KEY, enabled) }
+        AppCompatDelegate.setDefaultNightMode(
+            if (enabled) AppCompatDelegate.MODE_NIGHT_YES
+            else AppCompatDelegate.MODE_NIGHT_NO
+        )
     }
 }

@@ -1,8 +1,6 @@
-// AboutActivity.kt
 package ru.dev.calc
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -12,15 +10,13 @@ import com.google.firebase.Firebase
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.analytics
 
-class AboutActivity : BaseActivity() {
+class AboutActivity : AppCompatActivity() {
 
     private lateinit var analytics: FirebaseAnalytics
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_info)
-        this.adsYandex()
-        ThemeSwitcher.ThemeHelper.applyTheme(this)
         val toolbar = findViewById<Toolbar>(R.id.toolbar_about)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

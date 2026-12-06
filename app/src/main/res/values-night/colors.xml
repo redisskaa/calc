@@ -7,10 +7,12 @@
     <color name="button_dark">#FF3C3C3C</color>
     <color name="button_gray">#FF505050</color>
     <color name="button_orange">#FFFF9500</color>
+    <color name="button_orange_dark">#BF084290</color>
     <color name="text_on_dark">#FFFFFFFF</color>
     <color name="text_on_gray">#FFFFFFFF</color>
     <color name="text_on_orange">#FFFFFFFF</color>
     <color name="light_gray">#FF666666</color>
     <color name="statusBar">#FF1E1E1E</color>
     <color name="obratnaya_text">#FFFF9500</color>
+    <color name="buttonads">#FFFFFF</color>
 </resources>

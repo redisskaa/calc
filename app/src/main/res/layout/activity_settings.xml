@@ -15,7 +15,7 @@
         <androidx.cardview.widget.CardView
             android:layout_margin="15dp"
             app:cardCornerRadius="10dp"
-            android:background="@color/light_gray"
+            app:cardBackgroundColor="@color/light_gray"
             android:elevation="2dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -27,6 +27,29 @@
                 android:padding="20dp"
                 android:checked="false"
                 android:text="@string/dark_theme"
+                android:textColor="@color/text_on_gray"
+                android:textSize="20sp" />
+
+        </androidx.cardview.widget.CardView>
+
+
+        <!-- НОВАЯ КАРТОЧКА С ВИБРАЦИЕЙ -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginBottom="15dp"
+            app:cardBackgroundColor="@color/light_gray"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchVibration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:padding="20dp"
+                android:text="@string/vibrate"
                 android:textColor="@color/text_on_gray"
                 android:textSize="20sp" />
 

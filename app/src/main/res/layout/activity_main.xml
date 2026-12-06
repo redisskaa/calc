@@ -113,21 +113,21 @@
             <!-- Ряд 1 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnClear"
-                style="@style/CalcButton.Gray"
+                style="@style/CalcButton.Dark"
                 android:elevation="4dp"
                 android:text="@string/c"
                 app:rippleColor="@color/light_gray" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLeftParen"
-                style="@style/CalcButton.Gray"
+                style="@style/CalcButton.Dark"
                 android:elevation="4dp"
                 android:text="@string/skobkalevo"
                 app:rippleColor="@color/light_gray" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRightParen"
-                style="@style/CalcButton.Gray"
+                style="@style/CalcButton.Dark"
                 android:elevation="4dp"
                 android:text="@string/skobkapravo"
                 app:rippleColor="@color/light_gray" />
@@ -229,7 +229,7 @@
             <!-- Ряд 5 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPercent"
-                style="@style/CalcButton.Gray"
+                style="@style/CalcButton.Dark"
                 android:elevation="4dp"
                 android:text="@string/percent"
                 app:rippleColor="@color/light_gray" />

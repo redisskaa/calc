@@ -1,14 +1,12 @@
 package ru.dev.calc
 
-import android.app.Activity
-import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.TextView
@@ -19,27 +17,32 @@ import com.google.android.material.button.MaterialButton
 import com.google.firebase.Firebase
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.analytics
-import com.yandex.mobile.ads.appopenad.AppOpenAd
-import com.yandex.mobile.ads.appopenad.AppOpenAdEventListener
-import com.yandex.mobile.ads.appopenad.AppOpenAdLoadListener
-import com.yandex.mobile.ads.appopenad.AppOpenAdLoader
-import com.yandex.mobile.ads.common.AdError
-import com.yandex.mobile.ads.common.AdRequestConfiguration
-import com.yandex.mobile.ads.common.AdRequestError
-import com.yandex.mobile.ads.common.ImpressionData
-import com.yandex.mobile.ads.common.MobileAds
 import net.objecthunter.exp4j.ExpressionBuilder
+import net.objecthunter.exp4j.function.Function
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tan
 
-class MainActivity : BaseActivity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var tvExpression: TextView
     private lateinit var tvResult: TextView
     private var expression = StringBuilder()
     private var isResultShown = false
     private var openParenCount = 0
+
+    private val sinDeg = object : Function("sin", 1) {
+        override fun apply(vararg args: Double): Double = sin(Math.toRadians(args[0]))
+    }
+    private val cosDeg = object : Function("cos", 1) {
+        override fun apply(vararg args: Double): Double = cos(Math.toRadians(args[0]))
+    }
+    private val tanDeg = object : Function("tan", 1) {
+        override fun apply(vararg args: Double): Double = tan(Math.toRadians(args[0]))
+    }
 
     private val reviewManager by lazy {
         RuStoreReviewManagerFactory.create(this)
@@ -72,16 +75,8 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
-        MobileAds.initialize(this) {
-            // now you can use ads
-        }
-
-        this.adsYandex()
-
-        ThemeSwitcher.ThemeHelper.applyTheme(this)
         analytics = Firebase.analytics
-
+        Ads.showOpen(this)
         tvExpression = findViewById(R.id.tvExpression)
         tvResult = findViewById(R.id.tvResult)
         setSupportActionBar(findViewById(R.id.toolbar))
@@ -91,35 +86,10 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        adsYandex()
         super.onDestroy()
     }
 
 
-
-//    private fun adsYandex(){
-//
-//        val appOpenAdEventListener = AdEventListener()
-//        val appOpenAdLoader = AppOpenAdLoader(application)
-//        val adRequestConfiguration = AdRequestConfiguration.Builder(yandexIdAds).build()
-//
-//        val appOpenAdLoadListener = object : AppOpenAdLoadListener {
-//            override fun onAdLoaded(appOpenAd: AppOpenAd) {
-//                // The ad was loaded successfully. Now you can show loaded ad.
-//                appOpenAd.show(this@MainActivity)
-//                appOpenAd.setAdEventListener(appOpenAdEventListener)
-//            }
-//
-//            override fun onAdFailedToLoad(error: AdRequestError) {
-//                // Ad failed to load with AdRequestError.
-//                // Attempting to load a new ad from the onAdFailedToLoad() method is strongly discouraged.
-//            }
-//        }
-//
-//        appOpenAdLoader.setAdLoadListener(appOpenAdLoadListener)
-//        appOpenAdLoader.loadAd(adRequestConfiguration)
-//
-//    }
 
     private fun setupBackPressHandling() {
         backPressedCallback = object : OnBackPressedCallback(true) {
@@ -150,7 +120,13 @@ class MainActivity : BaseActivity() {
         val oneDay = 24 * 60 * 60 * 1000L
         val fourDays = 4 * oneDay
 
-        val installedTime = packageManager.getPackageInfo(packageName, 0).firstInstallTime
+        val installedTime = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0)).firstInstallTime
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0).firstInstallTime
+        }
+
         val daysSinceInstall = now - installedTime
 
         return daysSinceInstall > fourDays &&          // не раньше 4 дней
@@ -184,6 +160,10 @@ class MainActivity : BaseActivity() {
      * Выполняет короткую вибрацию (30 мс)
      */
     private fun vibrate() {
+        // Проверяем настройку в SharedPreferences
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        if (!prefs.getBoolean("vibration_enabled", true)) return
+
         val duration = 70L
         vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
     }
@@ -199,7 +179,10 @@ class MainActivity : BaseActivity() {
         }
 
         // Точка
-        findViewById<MaterialButton>(R.id.btnDot).setOnClickListener { appendDot() }
+        findViewById<MaterialButton>(R.id.btnDot).setOnClickListener {
+            appendDot()
+            vibrate() // <-- ДОБАВИТЬ
+        }
 
         // Операторы
         mapOf(
@@ -214,11 +197,24 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        findViewById<MaterialButton>(R.id.btnBackspace).setOnClickListener { deleteLastChar() }
+        findViewById<MaterialButton>(R.id.btnBackspace).setOnClickListener {
+            deleteLastChar()
+        }
 
-        findViewById<MaterialButton>(R.id.btnSin).setOnClickListener { appendSin() }
-        findViewById<MaterialButton>(R.id.btnCos).setOnClickListener { appendCos() }
-        findViewById<MaterialButton>(R.id.btnTan).setOnClickListener { appendTan() }
+        findViewById<MaterialButton>(R.id.btnSin).setOnClickListener {
+            appendSin()
+            vibrate() // <-- ДОБАВИТЬ
+        }
+
+        findViewById<MaterialButton>(R.id.btnCos).setOnClickListener {
+            vibrate() // <-- ДОБАВИТЬ
+            appendCos()
+        }
+
+        findViewById<MaterialButton>(R.id.btnTan).setOnClickListener {
+            vibrate() // <-- ДОБАВИТЬ
+            appendTan()
+        }
 
         // Скобки
         findViewById<MaterialButton>(R.id.btnLeftParen).setOnClickListener {
@@ -251,6 +247,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun deleteLastChar() {
+        vibrate()
         if (expression.isNotEmpty()) {
             val last = expression.last()
             expression.deleteCharAt(expression.length - 1)
@@ -386,64 +383,56 @@ class MainActivity : BaseActivity() {
         }
 
         try {
-            var expr = expression.toString()
+            val expr = expression.toString()
                 .replace("×", "*")
                 .replace("÷", "/")
                 .replace("−", "-")
+                .replace(Regex("(\\d+(?:\\.\\d+)?)%")) { "(${it.groupValues[1]}/100)" }
 
-            // Обработка процентов
-            expr = expr.replace(Regex("(\\d+(?:\\.\\d+)?)%")) { "(${it.groupValues[1]}/100)" }
+            val result = ExpressionBuilder(expr)
+                .function(sinDeg)
+                .function(cosDeg)
+                .function(tanDeg)
+                .build()
+                .evaluate()
 
-            // Обработка тригонометрии в градусах
-            expr = expr.replace(Regex("sin\\(([^)]+)\\)")) { match ->
-                val arg = match.groupValues[1]
-                "sin($arg * ${Math.PI / 180})"
-            }
-            expr = expr.replace(Regex("cos\\(([^)]+)\\)")) { match ->
-                val arg = match.groupValues[1]
-                "cos($arg * ${Math.PI / 180})"
-            }
-            expr = expr.replace(Regex("tan\\(([^)]+)\\)")) { match ->
-                val arg = match.groupValues[1]
-                "tan($arg * ${Math.PI / 180})"
+            // Если результат невалидный — показываем ошибку и выходим
+            if (result.isNaN() || result.isInfinite()) {
+                showError()
+                return
             }
 
-            val result = ExpressionBuilder(expr).build().evaluate()
-
-            val resultStr = when {
-                result.isNaN() || result.isInfinite() -> "Ошибка"
-                else -> BigDecimal(result)
-                    .setScale(10, RoundingMode.HALF_EVEN)
-                    .stripTrailingZeros()
-                    .toPlainString()
-            }
+            val resultStr = BigDecimal.valueOf(result)
+                .setScale(10, RoundingMode.HALF_EVEN)
+                .stripTrailingZeros()
+                .toPlainString()
 
             val res = "= $resultStr"
-
-            // Отображаем результат только в tvResult с знаком "="
             tvResult.text = res
-
-            // Очищаем поле выражения
             tvExpression.text = ""
-
-            // Сохраняем результат для дальнейших операций
             expression.clear().append(resultStr)
-
             isResultShown = true
             openParenCount = 0
+
+            // Реклама показывается ТОЛЬКО при успешном вычислении
+            Ads.showInter(this)
+
         } catch (e: Exception) {
             showError()
         }
     }
 
+    private fun showError() {
+        tvResult.text = "Ошибка"
+        tvExpression.text = "" // Очищаем визуальное поле
+        expression.clear()     // Очищаем внутреннюю строку, чтобы не было "Ошибка+"
+        isResultShown = false
+        openParenCount = 0
+    }
+
     private fun resetAfterResult() {
         expression.clear()
         openParenCount = 0
-        isResultShown = false
-    }
-
-    private fun showError() {
-        tvResult.text = "Ошибка"
         isResultShown = false
     }
 

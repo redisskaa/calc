@@ -53,7 +53,7 @@
 
     <!-- Операции (+ − × ÷ =) -->
     <style name="CalcButton.Orange" parent="CalcButton">
-        <item name="backgroundTint">@color/button_orange</item>
+        <item name="backgroundTint">@color/button_orange_dark</item>
         <item name="android:textColor">@color/text_on_orange</item>
     </style>
 

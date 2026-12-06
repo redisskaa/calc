@@ -19,9 +19,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") }
+        maven("https://nexus-external.rustore.ru/repository/maven-rustore-exposed")
+        maven {
+            url = uri("https://ads.maven.yandex.net/")
+            content {
+                includeGroup("com.yandex.android")
+                includeGroupAndSubgroups("com.yandex.ads")
+            }
+        }
     }
 }
+
 
 rootProject.name = "calc"
 include(":app")
