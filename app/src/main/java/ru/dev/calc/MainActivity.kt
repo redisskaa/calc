@@ -76,20 +76,60 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         analytics = Firebase.analytics
-        Ads.showOpen(this)
+//        Ads.showOpen(this)
         tvExpression = findViewById(R.id.tvExpression)
         tvResult = findViewById(R.id.tvResult)
         setSupportActionBar(findViewById(R.id.toolbar))
         setupBackPressHandling()
-        launchCount += 1
+
+        if (savedInstanceState == null) {
+            // Первый запуск — считаем как запуск
+            launchCount += 1
+        } else {
+            // Поворот / смена темы — восстанавливаем состояние
+            expression.clear().append(savedInstanceState.getString("expression", ""))
+            isResultShown = savedInstanceState.getBoolean("isResultShown", false)
+            openParenCount = savedInstanceState.getInt("openParenCount", 0)
+            tvExpression.text = expression.toString()
+            tvResult.text = savedInstanceState.getString("tvResult", "0")
+        }
         setupButtons()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Ads.showOpen(this)
     }
 
     override fun onDestroy() {
         super.onDestroy()
     }
 
+    private fun procPerc(expr: String): String {
+        var result = expr
 
+        // A + B%  →  A + (A*B/100)
+        result = Regex("""(\([^()]*\)|\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)%""")
+            .replace(result) { m ->
+                val a = m.groupValues[1]
+                val b = m.groupValues[2]
+                "$a+($a*$b/100)"
+            }
+
+        // A - B%  →  A - (A*B/100)
+        result = Regex("""(\([^()]*\)|\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)%""")
+            .replace(result) { m ->
+                val a = m.groupValues[1]
+                val b = m.groupValues[2]
+                "$a-($a*$b/100)"
+            }
+
+        // Оставшиеся B% (×, ÷, standalone) → (B/100)
+        result = Regex("""(\d+(?:\.\d+)?)%""")
+            .replace(result) { "(${it.groupValues[1]}/100)" }
+
+        return result
+    }
 
     private fun setupBackPressHandling() {
         backPressedCallback = object : OnBackPressedCallback(true) {
@@ -248,25 +288,38 @@ class MainActivity : AppCompatActivity() {
 
     private fun deleteLastChar() {
         vibrate()
-        if (expression.isNotEmpty()) {
-            val last = expression.last()
-            expression.deleteCharAt(expression.length - 1)
+        if (expression.isEmpty()) return
 
-            // Если удалили открывающую скобку — уменьшаем счётчик
-            if (last == '(') openParenCount--
-            // Если удалили закрывающую — увеличиваем (чтобы баланс остался правильным)
-            else if (last == ')') openParenCount++
-
-            // Если после удаления выражение пустое — сбрасываем состояние
-            if (expression.isEmpty()) {
-                isResultShown = false
-                openParenCount = 0
-            }
-
-            updateViews()
+        if (isResultShown) {
+            isResultShown = false
+            tvResult.text = "0"
         }
-    }
 
+        val last = expression.last()
+
+        when {
+            last == '(' -> {
+                val func = listOf("sin(", "cos(", "tan(").firstOrNull { expression.endsWith(it) }
+                if (func != null) {
+                    expression.setLength(expression.length - func.length)
+                } else {
+                    expression.deleteCharAt(expression.length - 1)
+                }
+                openParenCount--
+            }
+            last == ')' -> {
+                expression.deleteCharAt(expression.length - 1)
+                openParenCount++
+            }
+            else -> expression.deleteCharAt(expression.length - 1)
+        }
+
+        if (expression.isEmpty()) {
+            openParenCount = 0
+        }
+
+        updateViews()
+    }
     private fun appendSin() {
         if (isResultShown) resetAfterResult()
         if (expression.isNotEmpty() && !lastCharIsOperator() && lastChar() != '(') return
@@ -293,13 +346,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun appendDigit(digit: String) {
         if (isResultShown) resetAfterResult()
-        if (expression.isEmpty() && digit == "0") return  // Запрет ведущих нулей (кроме просто "0")
+
+        val last = lastChar()
+        if (last == ')' || last == '%') return
+
+        if (expression.isEmpty() && digit == "0") return
         expression.append(digit)
         updateViews()
     }
 
     private fun appendDot() {
-        if (isResultShown || expression.isEmpty() || lastCharIsOperator() || hasDotInCurrentNumber()) return
+        if (isResultShown || expression.isEmpty()) return
+
+        val last = lastChar()
+        if (lastCharIsOperator() || last == '(' || last == ')' || last == '%') return
+        if (hasDotInCurrentNumber()) return
+
         expression.append(".")
         updateViews()
     }
@@ -321,15 +383,30 @@ class MainActivity : AppCompatActivity() {
             if (currentResult != "Ошибка") {
                 expression.clear().append(currentResult)
                 tvExpression.text = currentResult
-                tvResult.text = "0"  // Сбрасываем tvResult до следующего расчёта
+                tvResult.text = "0"
             }
             isResultShown = false
             openParenCount = 0
         }
 
         val last = lastChar()
-        if (expression.isEmpty() && !allowUnary) return
-        if (lastCharIsOperator() && !(allowUnary && op == "−")) return
+
+        if (expression.isEmpty()) {
+            if (allowUnary && op == "−") {
+                expression.append("−")
+                tvExpression.text = expression.toString()
+            }
+            return
+        }
+
+        if (lastCharIsOperator() || last == '(') {
+            if (allowUnary && op == "−" && last == '(') {
+                expression.append("−")
+                tvExpression.text = expression.toString()
+            }
+            return
+        }
+
         if (last == '.' || last == '%') return
 
         expression.append(op)
@@ -352,7 +429,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun appendPercent() {
-        if (expression.isEmpty() || lastCharIsOperator() || lastChar() == '.' || lastChar() == '%' || lastChar() == '(') return
+        if (expression.isEmpty()) return
+
+        val last = lastChar()
+        if (lastCharIsOperator() || last == '.' || last == '%' || last == '(' || last == ')') return
+
         expression.append("%")
         updateViews()
     }
@@ -376,18 +457,35 @@ class MainActivity : AppCompatActivity() {
      * - tvExpression очищается (выражение исчезает)
      * - Внутренне результат сохраняется в expression для продолжения цепочки вычислений
      */
+    /**
+     * Выполняет расчёт выражения и отображает результат.
+     *
+     * После нажатия "=":
+     * - Результат показывается ТОЛЬКО в tvResult с префиксом "=" (например, "= 42")
+     * - tvExpression очищается (выражение исчезает)
+     * - Внутренне результат сохраняется в expression для продолжения цепочки вычислений
+     *
+     * Повторное нажатие "=" при уже показанном результате игнорируется,
+     * чтобы не спамить счётчик межстраничной рекламы.
+     */
     private fun calculate() {
+        // Повторное "=" на уже показанном результате — ничего не делаем
+        if (isResultShown) return
+
         if (expression.isEmpty() || openParenCount != 0) {
             showError()
             return
         }
 
         try {
-            val expr = expression.toString()
-                .replace("×", "*")
-                .replace("÷", "/")
-                .replace("−", "-")
-                .replace(Regex("(\\d+(?:\\.\\d+)?)%")) { "(${it.groupValues[1]}/100)" }
+            // 1. Заменяем отображаемые операторы на ASCII
+            // 2. Обрабатываем проценты с учётом контекста (+/− vs ×/÷)
+            val expr = procPerc(
+                expression.toString()
+                    .replace("×", "*")
+                    .replace("÷", "/")
+                    .replace("−", "-")
+            )
 
             val result = ExpressionBuilder(expr)
                 .function(sinDeg)
@@ -396,7 +494,7 @@ class MainActivity : AppCompatActivity() {
                 .build()
                 .evaluate()
 
-            // Если результат невалидный — показываем ошибку и выходим
+            // Невалидный результат (NaN / бесконечность) — показываем ошибку
             if (result.isNaN() || result.isInfinite()) {
                 showError()
                 return

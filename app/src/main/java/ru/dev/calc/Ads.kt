@@ -26,6 +26,7 @@ object Ads {
     private var openAd: AppOpenAd? = null
     private var isOpenLoading = false
     private var isOpenShown = false
+    private var isOpenAttempted = false
     private var activityRef: WeakReference<Activity>? = null
 
     fun loadOpen(context: Context) {
@@ -52,20 +53,30 @@ object Ads {
     }
 
     fun showOpen(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        if (isOpenAttempted) return
         activityRef = WeakReference(activity)
-        if (isOpenShown) return
-        openAd?.let { showOpen(it, activity) }
+        val ad = openAd ?: return
+        isOpenAttempted = true
+        showOpen(ad, activity)
     }
 
     private fun showOpen(ad: AppOpenAd, activity: Activity) {
+        isOpenAttempted = true   // ← ДОБАВИТЬ: ставим флаг при любом способе показа
         ad.setAdEventListener(object : AppOpenAdEventListener {
             override fun onAdDismissed() {
                 openAd = null
                 isOpenShown = true
                 activityRef = null
             }
-            override fun onAdFailedToShow(adError: AdError) { openAd = null }
-            override fun onAdShown() {}
+            override fun onAdFailedToShow(adError: AdError) {
+                openAd = null
+                isOpenShown = true    // ← ДОБАВИТЬ: не пытаться снова в этой сессии
+                activityRef = null
+            }
+            override fun onAdShown() {
+                isOpenShown = true    // ← ДОБАВИТЬ: реклама уже показана
+            }
             override fun onAdClicked() {}
             override fun onAdImpression(impressionData: ImpressionData?) {}
         })
@@ -99,6 +110,8 @@ object Ads {
     }
 
     fun showInter(activity: Activity) {
+        if (activity.isFinishing || activity.isDestroyed) return
+
         equalsCount++
         if (equalsCount < 3) return loadInter(activity)
         if (System.currentTimeMillis() - lastInterShowTime < 60_000L) return loadInter(activity)
@@ -110,11 +123,11 @@ object Ads {
                 interAd = null
                 lastInterShowTime = System.currentTimeMillis()
                 equalsCount = 0
-                loadInter(activity)
+                if (!activity.isFinishing && !activity.isDestroyed) loadInter(activity)
             }
             override fun onAdFailedToShow(adError: AdError) {
                 interAd = null
-                loadInter(activity)
+                if (!activity.isFinishing && !activity.isDestroyed) loadInter(activity)
             }
             override fun onAdShown() {}
             override fun onAdClicked() {}

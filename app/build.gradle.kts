@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId = "ru.dev.calc"
         minSdk = 26
-        versionCode = 7
+        versionCode = 8
         versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
